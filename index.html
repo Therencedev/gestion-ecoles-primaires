@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Gestion des Écoles Primaires | EduManage</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #eef2f7;
+            color: #1e2a3e;
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        /* Container principal */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* En-tête */
+        .header {
+            background: linear-gradient(135deg, #0f2b3d 0%, #1b4a6e 100%);
+            padding: 1.5rem 2rem;
+            color: white;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #ffb347;
+        }
+
+        .title-section h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-section h1::before {
+            content: "🏫";
+            font-size: 1.9rem;
+        }
+
+        .title-section p {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            margin-top: 5px;
+        }
+
+        .stats-badge {
+            background: rgba(255,255,255,0.18);
+            backdrop-filter: blur(4px);
+            padding: 10px 18px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            gap: 20px;
+        }
+
+        .stats-badge span {
+            font-weight: 300;
+            margin-right: 6px;
+        }
+
+        /* Grille principale */
+        .dashboard-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            padding: 2rem 2rem 2rem 2rem;
+        }
+
+        /* Colonne gauche : formulaire + liste compacte */
+        .left-panel {
+            flex: 1.2;
+            min-width: 280px;
+        }
+
+        .right-panel {
+            flex: 2.2;
+            min-width: 320px;
+        }
+
+        /* Cartes */
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            margin-bottom: 28px;
+            border: 1px solid #e9edf2;
+            transition: transform 0.1s ease, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 18px 30px -12px rgba(0,0,0,0.12);
+        }
+
+        .card-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 1.4rem;
+            border-left: 5px solid #ffb347;
+            padding-left: 14px;
+            color: #1e4663;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Formulaires */
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            color: #2c3e4e;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 18px;
+            border: 1.5px solid #dce3ec;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background: #fefefe;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ffb347;
+            box-shadow: 0 0 0 3px rgba(255, 180, 71, 0.2);
+        }
+
+        button {
+            background: #1b4a6e;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        button i {
+            font-style: normal;
+            font-weight: normal;
+        }
+
+        button:hover {
+            background: #0f3550;
+            transform: scale(1.01);
+        }
+
+        .btn-secondary {
+            background: #eef2f7;
+            color: #1e4663;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+        }
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        /* Tableau écoles */
+        .school-table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px 10px;
+            border-bottom: 1px solid #eef2f9;
+        }
+
+        th {
+            background: #f8fafd;
+            font-weight: 700;
+            color: #1e4663;
+        }
+
+        tr:hover td {
+            background-color: #fef7ec;
+        }
+
+        .badge {
+            background: #e9f4ff;
+            color: #1e6f9f;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .action-icons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .edit-btn, .delete-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 30px;
+            transition: 0.1s;
+        }
+
+        .edit-btn { color: #3b82f6; }
+        .delete-btn { color: #ef4444; }
+        .edit-btn:hover { background: #eef2ff; transform: scale(1.1);}
+        .delete-btn:hover { background: #fee2e2; transform: scale(1.1);}
+
+        .empty-message {
+            text-align: center;
+            padding: 2rem;
+            color: #6c7a8e;
+            font-style: italic;
+        }
+
+        /* Search / filtres */
+        .search-bar {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .search-bar input {
+            flex: 2;
+            margin-bottom: 0;
+        }
+        .search-bar button {
+            flex: 0.5;
+            background: #ffb347;
+            color: #2c3e2f;
+        }
+
+        /* Notifications toast */
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 500;
+            z-index: 1000;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: opacity 0.3s;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .toast-msg.show {
+            opacity: 1;
+        }
+
+        footer {
+            background: #f1f5f9;
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.75rem;
+            color: #4b5563;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 780px) {
+            body { padding: 10px; }
+            .dashboard-grid { padding: 1rem; gap: 16px; }
+            .card { padding: 1.2rem; }
+            .stats-badge { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div class="title-section">
+            <h1>EduManage · Écoles Primaires</h1>
+            <p>Gestion centralisée des établissements, inscriptions et statistiques</p>
+        </div>
+        <div class="stats-badge">
+            <div>🏫 <span id="totalSchoolsCount">0</span> écoles</div>
+            <div>👩‍🏫 <span id="totalStudentsSum">0</span> élèves</div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- PANEL GAUCHE : Formulaire d'ajout / édition -->
+        <div class="left-panel">
+            <div class="card">
+                <div class="card-title">
+                    📝 <span id="formTitle">Ajouter une école</span>
+                </div>
+                <form id="schoolForm">
+                    <input type="hidden" id="editId" value="">
+                    <div class="form-group">
+                        <label>🏷️ Nom de l'école *</label>
+                        <input type="text" id="schoolName" placeholder="Ex: École des Lucioles" required>
+                    </div>
+                    <div class="form-group">
+                        <label>📍 Ville *</label>
+                        <input type="text" id="schoolCity" placeholder="Ville" required>
+                    </div>
+                    <div class="form-group">
+                        <label>👩‍🏫 Nom du directeur / directrice</label>
+                        <input type="text" id="principal" placeholder="Mme Dupont">
+                    </div>
+                    <div class="form-group">
+                        <label>📚 Nombre d'élèves (effectif)</label>
+                        <input type="number" id="studentsCount" min="0" value="0" step="1">
+                    </div>
+                    <div class="action-buttons">
+                        <button type="submit" id="submitBtn">➕ Enregistrer l'école</button>
+                        <button type="button" id="cancelEditBtn" class="btn-secondary" style="display: none;">✖️ Annuler</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- petit bloc d'info / raccourci -->
+            <div class="card">
+                <div class="card-title">📌 Aide rapide</div>
+                <p style="font-size: 0.85rem; color: #335;">• Ajoutez une école avec ses infos.<br>
+                • Cliquez sur ✏️ pour modifier.<br>
+                • Supprimez avec 🗑️.<br>
+                • Recherche en temps réel dans la liste.</p>
+            </div>
+        </div>
+
+        <!-- PANEL DROIT : Liste des écoles + recherche -->
+        <div class="right-panel">
+            <div class="card">
+                <div class="card-title">🏫 Annuaire des établissements</div>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="🔍 Rechercher par nom, ville ou directeur...">
+                    <button id="resetSearchBtn" class="btn-secondary">🔄 Réinitialiser</button>
+                </div>
+                <div class="school-table-wrapper">
+                    <table id="schoolsTable">
+                        <thead>
+                            <tr>
+                                <th>Nom</th><th>Ville</th><th>Directeur</th><th>Effectif</th><th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr class="empty-message"><td colspan="5">Aucune école enregistrée. Ajoutez-en une !</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        🧑‍🏫 Gestion intuitive des écoles primaires – données sauvegardées localement dans votre navigateur (LocalStorage)
+    </footer>
+</div>
+<div id="toast" class="toast-msg">✅ Action effectuée</div>
+
+<script>
+    // ---------- MODÈLE DE DONNÉES ----------
+    let schools = [];      // tableau d'objets { id, name, city, principal, students }
+
+    // Éléments DOM
+    const schoolForm = document.getElementById('schoolForm');
+    const schoolNameInput = document.getElementById('schoolName');
+    const schoolCityInput = document.getElementById('schoolCity');
+    const principalInput = document.getElementById('principal');
+    const studentsCountInput = document.getElementById('studentsCount');
+    const editIdInput = document.getElementById('editId');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const formTitleSpan = document.getElementById('formTitle');
+    const tableBody = document.getElementById('tableBody');
+    const searchInput = document.getElementById('searchInput');
+    const resetSearchBtn = document.getElementById('resetSearchBtn');
+    const totalSchoolsSpan = document.getElementById('totalSchoolsCount');
+    const totalStudentsSpan = document.getElementById('totalStudentsSum');
+
+    // Helper toast
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message || (isError ? "⚠️ Erreur" : "✅ Succès");
+        toast.style.backgroundColor = isError ? '#b91c1c' : '#1e4663';
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+            toast.style.backgroundColor = '#1e293b';
+        }, 2500);
+    }
+
+    // Sauvegarder dans localStorage
+    function persistSchools() {
+        localStorage.setItem('ecolesPrimairesData', JSON.stringify(schools));
+    }
+
+    // Charger depuis localStorage
+    function loadSchoolsFromStorage() {
+        const stored = localStorage.getItem('ecolesPrimairesData');
+        if(stored) {
+            try {
+                schools = JSON.parse(stored);
+                // vérifier que chaque école possède bien un id numérique
+                if(!Array.isArray(schools)) schools = [];
+            } catch(e) { schools = []; }
+        }
+        if(!schools.length) {
+            // Ajout de quelques écoles de démonstration pour enrichir l'interface
+            schools = [
+                { id: Date.now() + 1, name: "École Primaire Jean Jaurès", city: "Paris", principal: "M. Martin", students: 245 },
+                { id: Date.now() + 2, name: "École des Petits Génies", city: "Lyon", principal: "Mme Legrand", students: 189 },
+                { id: Date.now() + 3, name: "Groupe Scolaire Victor Hugo", city: "Marseille", principal: "M. Dubois", students: 312 }
+            ];
+            persistSchools();
+        }
+    }
+
+    // Mettre à jour l'affichage du tableau avec filtrage éventuel
+    function renderTable() {
+        const searchTerm = searchInput.value.trim().toLowerCase();
+        let filteredSchools = [...schools];
+        if(searchTerm !== "") {
+            filteredSchools = schools.filter(school => 
+                school.name.toLowerCase().includes(searchTerm) ||
+                school.city.toLowerCase().includes(searchTerm) ||
+                (school.principal && school.principal.toLowerCase().includes(searchTerm))
+            );
+        }
+
+        // Mise à jour des stats globales (toujours sur total des écoles non filtrées pour le dashboard)
+        totalSchoolsSpan.innerText = schools.length;
+        const totalStudents = schools.reduce((sum, s) => sum + (parseInt(s.students) || 0), 0);
+        totalStudentsSpan.innerText = totalStudents;
+
+        if(filteredSchools.length === 0) {
+            tableBody.innerHTML = `<tr class="empty-message"><td colspan="5">📭 Aucune école trouvée. Ajoutez ou modifiez votre recherche.</td></tr>`;
+            return;
+        }
+
+        let html = '';
+        filteredSchools.forEach(school => {
+            const studentCountDisplay = school.students !== undefined ? school.students : 0;
+            html += `
+                <tr>
+                    <td><strong>${escapeHtml(school.name)}</strong></td>
+                    <td>${escapeHtml(school.city)}</td>
+                    <td>${school.principal ? escapeHtml(school.principal) : '<span class="badge">Non renseigné</span>'}</td>
+                    <td><span class="badge">👧 ${studentCountDisplay} élèves</span></td>
+                    <td class="action-icons">
+                        <button class="edit-btn" data-id="${school.id}" title="Modifier">✏️</button>
+                        <button class="delete-btn" data-id="${school.id}" title="Supprimer">🗑️</button>
+                    </td>
+                </tr>
+            `;
+        });
+        tableBody.innerHTML = html;
+
+        // Attacher les événements aux boutons dynamiques
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                startEditSchool(id);
+            });
+        });
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                deleteSchoolById(id);
+            });
+        });
+    }
+
+    // Simple fonction anti XSS
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // Ajouter / Mettre à jour une école
+    function saveSchool(event) {
+        event.preventDefault();
+        // validation
+        const name = schoolNameInput.value.trim();
+        const city = schoolCityInput.value.trim();
+        if(!name || !city) {
+            showToast("Veuillez renseigner au moins le nom et la ville de l'école.", true);
+            return;
+        }
+        let students = parseInt(studentsCountInput.value);
+        if(isNaN(students) || students < 0) students = 0;
+        const principal = principalInput.value.trim() || "";
+
+        const editId = editIdInput.value ? parseInt(editIdInput.value) : null;
+
+        if(editId !== null) {
+            // Mode édition : trouver l'index et mettre à jour
+            const index = schools.findIndex(s => s.id === editId);
+            if(index !== -1) {
+                schools[index] = {
+                    ...schools[index],
+                    name: name,
+                    city: city,
+                    principal: principal,
+                    students: students
+                };
+                showToast(`École "${name}" mise à jour !`);
+            } else {
+                showToast("Erreur : établissement introuvable", true);
+            }
+        } else {
+            // Mode création
+            const newId = Date.now();
+            const newSchool = {
+                id: newId,
+                name: name,
+                city: city,
+                principal: principal,
+                students: students
+            };
+            schools.push(newSchool);
+            showToast(`🏫 École "${name}" ajoutée avec succès !`);
+        }
+        persistSchools();
+        resetFormToAddMode();
+        renderTable();
+        // Réinitialiser la recherche si on veut garder la vue cohérente, mais pas nécessaire
+    }
+
+    // Démarrer l'édition d'une école
+    function startEditSchool(id) {
+        const school = schools.find(s => s.id === id);
+        if(!school) return;
+        schoolNameInput.value = school.name;
+        schoolCityInput.value = school.city;
+        principalInput.value = school.principal || "";
+        studentsCountInput.value = school.students;
+        editIdInput.value = school.id;
+        formTitleSpan.innerText = "✏️ Modifier l'école";
+        submitBtn.innerHTML = "💾 Mettre à jour";
+        cancelEditBtn.style.display = "inline-flex";
+        // scroll smooth vers formulaire
+        document.querySelector('.left-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Supprimer une école avec confirmation
+    function deleteSchoolById(id) {
+        const schoolToDelete = schools.find(s => s.id === id);
+        if(!schoolToDelete) return;
+        const confirmDel = confirm(`Supprimer définitivement "${schoolToDelete.name}" ?`);
+        if(confirmDel) {
+            schools = schools.filter(s => s.id !== id);
+            persistSchools();
+            // si on était en train d'éditer cette école, reset form
+            if(editIdInput.value && parseInt(editIdInput.value) === id) {
+                resetFormToAddMode();
+            }
+            renderTable();
+            showToast(`🗑️ École supprimée.`, false);
+        }
+    }
+
+    // Réinitialiser le formulaire pour ajout simple
+    function resetFormToAddMode() {
+        schoolForm.reset();
+        editIdInput.value = "";
+        formTitleSpan.innerText = "📝 Ajouter une école";
+        submitBtn.innerHTML = "➕ Enregistrer l'école";
+        cancelEditBtn.style.display = "none";
+        schoolNameInput.value = "";
+        schoolCityInput.value = "";
+        principalInput.value = "";
+        studentsCountInput.value = "0";
+        // optionnel: focus prénom
+        schoolNameInput.focus();
+    }
+
+    // annulation édition via bouton
+    function cancelEdit() {
+        resetFormToAddMode();
+        showToast("Édition annulée");
+    }
+
+    // Gestion recherche dynamique
+    function handleSearch() {
+        renderTable();
+    }
+
+    function resetSearch() {
+        searchInput.value = "";
+        renderTable();
+    }
+
+    // Initialisation & événements
+    function init() {
+        loadSchoolsFromStorage();
+        renderTable();
+        schoolForm.addEventListener('submit', saveSchool);
+        cancelEditBtn.addEventListener('click', cancelEdit);
+        searchInput.addEventListener('input', handleSearch);
+        resetSearchBtn.addEventListener('click', resetSearch);
+        // si jamais click sur reset recherche en dehors
+    }
+
+    // Appel initial
+    init();
+</script>
+</body>
+</html>
